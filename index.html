@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบติดตามแผนการสอนและตรวจประเมิน — นายเปรม เยาวไชย (โรงเรียนประชานิยมปณิธานพัฒน์)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Sarabun', sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+    .top-banner {
+      background: linear-gradient(135deg, #0f294a, #1e40af);
+      color: #ffffff;
+      padding: 20px 24px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 18px rgba(15, 41, 74, 0.15);
+    }
+    .top-banner .sub {
+      font-size: 14px;
+      opacity: 0.92;
+      font-weight: 700;
+    }
+    .top-banner h1 {
+      margin: 4px 0 6px;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .top-banner p {
+      margin: 0;
+      font-size: 15px;
+      opacity: 0.95;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .card-header {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 22px;
+      color: #0f294a;
+      font-weight: 800;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: 'Sarabun', sans-serif;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    textarea {
+      resize: vertical;
+    }
+    .btn {
+      padding: 11px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: 'Sarabun', sans-serif;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      opacity: 0.92;
+    }
+    .btn-primary {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+    .btn-success {
+      background: #059669;
+      color: #ffffff;
+    }
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: #475569;
+      color: #ffffff;
+    }
+    .btn-preset {
+      padding: 7px 11px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-preset:hover {
+      background: #fde68a;
+    }
+
+    /* กล่องตรวจของท่านพ่อประมวล */
+    .director-section {
+      background: #fffdf7;
+      border: 2.5px solid #d97706;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.1);
+    }
+    .director-tag {
+      font-size: 14px;
+      font-weight: 800;
+      color: #b45309;
+    }
+    .director-section h2 {
+      margin: 4px 0 6px;
+      font-size: 25px;
+      font-weight: 800;
+      color: #0f294a;
+    }
+    .filter-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      background: #fef3c7;
+      padding: 14px;
+      border-radius: 12px;
+      margin: 14px 0 18px;
+    }
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #78350f;
+    }
+
+    /* การ์ดแผนการสอนแต่ละแผนในหน้าพ่อประมวล */
+    .plan-eval-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-left: 6px solid #f59e0b;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .plan-eval-card.is-pass {
+      border-left-color: #059669;
+    }
+    .plan-eval-card.is-fix {
+      border-left-color: #dc2626;
+    }
+    .plan-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .plan-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f294a;
+      margin: 0;
+    }
+    .plan-meta {
+      font-size: 14px;
+      color: #475569;
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .badge-wait {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge-pass {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .badge-fix {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .detail-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+    .detail-box .lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .eval-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .eval-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .eval-actions .btn {
+      flex: 1;
+      min-width: 190px;
+      padding: 12px 16px;
+      font-size: 17px;
+    }
+    .msg-ok {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #065f46;
+    }
+
+    /* ตารางสรุป */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      background: #ffffff;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: #0f294a;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ส่วนหัว -->
+    <header class="top-banner">
+      <div class="sub">โรงเรียนประชานิยมปณิธานพัฒน์ • สพป.ร้อยเอ็ด เขต 3 • ปีการศึกษา 2569</div>
+      <h1>ระบบติดตามแผนการสอนและตรวจประเมินผู้สอน — นายเปรม เยาวไชย</h1>
+      <p>ผู้สอนวิชาคอมพิวเตอร์และวิทยาการคำนวณ • ดึงข้อมูลแผนการสอนทั้งหมดขึ้นหน้าตรวจของท่านพ่อประมวล (ผอ.ปณิธาน กมลเศษ)</p>
+    </header>
+
+    <!-- 1. แบบบันทึกแผนการสอนและบันทึกหลังสอน -->
+    <section class="card" id="submitSection">
+      <div class="card-header">
+        <h2>1. เพิ่ม / บันทึกแผนการสอนและบันทึกหลังสอน (นายเปรม เยาวไชย)</h2>
+      </div>
+
+      <form id="planForm" onsubmit="addLessonPlan(event)">
+        <div class="grid-3">
+          <div class="field">
+            <label for="teacherFixed">ครูผู้สอน</label>
+            <input type="text" id="teacherFixed" value="นายเปรม เยาวไชย" readonly style="background:#f1f5f9;font-weight:700;" />
+          </div>
+
+          <div class="field">
+            <label for="weekInput">สัปดาห์ / วันที่สอน</label>
+            <input type="text" id="weekInput" placeholder="เช่น สัปดาห์ที่ 1 (4 พ.ย. 2569)" required />
+          </div>
+
+          <div class="field">
+            <label for="gradeSubjectInput">ระดับชั้น / รายวิชา</label>
+            <input type="text" id="gradeSubjectInput" placeholder="เช่น ป.6/1 วิทยาการคำนวณ หรือ ป.4 คอมพิวเตอร์" required />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="unitPlanInput">หน่วยการเรียนรู้ / แผนที่</label>
+            <input type="text" id="unitPlanInput" placeholder="เช่น แผนที่ 1 การสืบค้นข้อมูลด้วยคีย์เวิร์ด" required />
+          </div>
+
+          <div class="field">
+            <label for="plannedHoursInput">จำนวนแผนที่สอนจริง (คาบ)</label>
+            <input type="number" id="plannedHoursInput" min="0" value="1" required />
+          </div>
+
+          <div class="field">
+            <label for="submittedHoursInput">จำนวนแผนที่ส่งจริง (คาบ)</label>
+            <input type="number" id="submittedHoursInput" min="0" value="1" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="objectivesActivityInput">จุดประสงค์การเรียนรู้ / กิจกรรมการสอนและใบงาน</label>
+          <textarea id="objectivesActivityInput" rows="2" placeholder="ระบุสาระสำคัญ กิจกรรม หรือใบงาน เช่น ใบงานที่ 1 นักสืบคีย์เวิร์ด..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="reflectionInput">บันทึกผลการสอน ปัญหาอุปสรรค และแนวทางแก้ไข</label>
+          <textarea id="reflectionInput" rows="3" placeholder="ระบุผลสัมฤทธิ์ จุดที่นักเรียนขาดอีกนิดเดียว หรือสิ่งที่ต้องปรับปรุงในแผนถัดไป..." required></textarea>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="submit" class="btn btn-primary">+ บันทึกแผนเข้าสู่ระบบและส่งขึ้นหน้าตรวจพ่อประมวล</button>
+          <button type="button" class="btn btn-secondary" onclick="resetDemoPlans()">คืนค่าแผนตัวอย่างเริ่มต้น</button>
+          <span id="addMsg" class="msg-ok" style="margin-top:0;"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. หน้าตรวจและประเมินแผนการสอนทั้งหมด สำหรับท่านพ่อประมวล -->
+    <section class="director-section" id="directorEvalSection">
+      <div class="director-tag">โรงเรียนประชานิยมปณิธานพัฒน์ • หน้าตรวจประเมินรายแผน สำหรับ ท่านพ่อประมวล (ผอ.ปณิธาน กมลเศษ)</div>
+      <h2>2. รายการแผนการสอนทั้งหมดของ นายเปรม เยาวไชย (ตรวจและประเมินได้ทันที)</h2>
+      <p style="margin:0;font-size:15px;color:#475569;">
+        ระบบดึงแผนการสอนทั้งหมดที่มีในโปรแกรมขึ้นมาแสดงให้ดูทีละแผน อ่านรายละเอียดครบถ้วน แล้วกดปุ่ม <strong>"✓ ผ่าน / อนุมัติ"</strong> หรือ <strong>"! ให้ปรับปรุง"</strong> ประจำแผนนั้นได้เลยครับ
+      </p>
+
+      <div class="filter-strip">
+        <div>
+          <label for="filterStatus" style="color:#78350f;">กรองสถานะการตรวจ:</label>
+          <select id="filterStatus" onchange="renderAll()">
+            <option value="ALL">แสดงทุกสถานะ (ทั้งหมด)</option>
+            <option value="รอตรวจ">เฉพาะที่รอพ่อประมวลตรวจ</option>
+            <option value="ผ่าน / อนุมัติแล้ว">เฉพาะที่ผ่าน / อนุมัติแล้ว</option>
+            <option value="ให้ปรับปรุงเพิ่มเติม">เฉพาะที่ให้ปรับปรุงเพิ่มเติม</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterKeyword" style="color:#78350f;">ค้นหาชั้น / วิชา / แผนที่ / สัปดาห์:</label>
+          <input type="text" id="filterKeyword" oninput="renderAll()" placeholder="พิมพ์คำค้น เช่น ป.4, ป.6, แผนที่ 1..." />
+        </div>
+
+        <div class="stat-box" id="directorStatsBox">
+          กำลังโหลดสรุปยอดแผน...
+        </div>
+      </div>
+
+      <!-- ที่แสดงการ์ดแผนการสอนทั้งหมดให้พ่อประมวลตรวจ -->
+      <div id="directorPlansContainer"></div>
+    </section>
+
+    <!-- 3. ตารางสรุปภาพรวมการตรวจ -->
+    <section class="card" id="summarySection">
+      <div class="card-header">
+        <h2>3. ตารางสรุปแผนการสอนและผลการประเมินของ นายเปรม เยาวไชย</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>สัปดาห์ / ชั้น-วิชา</th>
+              <th>หน่วยการเรียนรู้ / แผนที่</th>
+              <th>สอนจริง / ส่งจริง</th>
+              <th>บันทึกผลหลังสอน</th>
+              <th>ผลการประเมินของพ่อประมวล</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TEACHER_NAME = "นายเปรม เยาวไชย";
+    const STORAGE_KEY = "pnp_prem_all_lesson_plans_2569_v2";
+
+    const INITIAL_PLANS = [
+      {
+        id: "plan-p6-1",
+        teacher: TEACHER_NAME,
+        week: "สัปดาห์ที่ 1 (4 พ.ย. 2569)",
+        gradeSubject: "ป.6/1 • วิทยาการคำนวณ",
+        unitPlan: "แผนที่ 1 การสืบค้นข้อมูลและการใช้เหตุผลเชิงตรรกะ",
+        plannedHours: 1,
+        submittedHours: 1,
+        activityDetail: "ฝึกตั้งคำค้นหาและตรวจสอบความน่าเชื่อถือของข้อมูล พร้อมใบงานประกอบการเรียนรู้",
+        reflection: "นักเรียนส่วนใหญ่เข้าใจขั้นตอนการสืบค้นข้อมูลและทำกิจกรรมได้ตามเกณฑ์ มีบางส่วนที่ขาดการตรวจสอบแหล่งอ้างอิงเพิ่มเติมอีกเล็กน้อย จึงเสริมคำแนะนำเป็นรายบุคคล",
+        status: "รอตรวจ",
+        comment: "",
+        checkedAt: ""
+      },
+      {
+        id: "plan-p4-1",
+        teacher: TEACHER_NAME,
+        week: "สัปดาห์ที่ 1 (ภาคเรียนที่ 2/2569)",
+        gradeSubject: "ป.4 • วิชาคอมพิวเตอร์",
+        unitPlan: "หน่วยที่ 3 แผนที่ 1 เรื่อง นักสืบคีย์เวิร์ด",
+        plannedHours: 1,
+        submittedHours: 1,
+        activityDetail: "เรียนรู้การเลือกใช้คำสำคัญ (Keyword) ในการค้นหาข้อมูล และทำใบงานที่ 1 นักสืบคีย์เวิร์ด",
+        reflection: "นักเรียนส่วนใหญ่คัดเลือกคำค้นได้ตรงประเด็น มีบางคนที่ยังใส่ประโยคยาวเกินไป จึงให้ฝึกปรับคำค้นซ้ำในคาบ",
+        status: "รอตรวจ",
+        comment: "",
+        checkedAt: ""
+      },
+      {
+        id: "plan-p4-2",
+        teacher: TEACHER_NAME,
+        week: "สัปดาห์ที่ 2 (ภาคเรียนที่ 2/2569)",
+        gradeSubject: "ป.4 • วิชาคอมพิวเตอร์",
+        unitPlan: "หน่วยที่ 3 แผนที่ 2 เรื่อง การประเมินความน่าเชื่อถือของข้อมูล",
+        plannedHours: 1,
+        submittedHours: 1,
+        activityDetail: "เปรียบเทียบข้อมูลจากแหล่งต่าง ๆ และฝึกสังเกตข้อเท็จจริงกับความคิดเห็น",
+        reflection: "นักเรียนเข้าใจหลักการเบื้องต้นได้ดี มีบางส่วนที่ยังขาดความรอบคอบในการตรวจทานรายละเอียดก่อนสรุปคำตอบ",
+        status: "รอตรวจ",
+        comment: "",
+        checkedAt: ""
+      },
+      {
+        id: "plan-m2-u1",
+        teacher: TEACHER_NAME,
+        week: "สัปดาห์ที่ 1–2 (ภาคเรียนที่ 2/2569)",
+        gradeSubject: "ม.2 • การออกแบบและเทคโนโลยี",
+        unitPlan: "หน่วยที่ 1 เทคโนโลยีกับการแก้ปัญหา (6 แผน/ชั่วโมง)",
+        plannedHours: 6,
+        submittedHours: 6,
+        activityDetail: "จัดการเรียนรู้ตามแนวคิด Backward Design และกระบวนการ GPAS 5 Steps วิเคราะห์ปัญหาและแนวทางแก้ปัญหา",
+        reflection: "ผู้เรียนสามารถวิเคราะห์สาเหตุของปัญหาและเชื่อมโยงขั้นตอนการแก้ปัญหาได้เป็นลำดับ มีบางส่วนที่ต้องช่วยจัดระบบความคิดเพิ่มเติม",
+        status: "รอตรวจ",
+        comment: "",
+        checkedAt: ""
+      }
+    ];
+
+    function getPlans() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_PLANS));
+        return [...INITIAL_PLANS];
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed)
+          ? parsed.map((p) => ({ ...p, teacher: TEACHER_NAME }))
+          : [...INITIAL_PLANS];
+      } catch (e) {
+        return [...INITIAL_PLANS];
+      }
+    }
+
+    function setPlans(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function addLessonPlan(event) {
+      event.preventDefault();
+      const week = document.getElementById("weekInput").value.trim();
+      const gradeSubject = document.getElementById("gradeSubjectInput").value.trim();
+      const unitPlan = document.getElementById("unitPlanInput").value.trim();
+      const plannedHours = Number(document.getElementById("plannedHoursInput").value) || 0;
+      const submittedHours = Number(document.getElementById("submittedHoursInput").value) || 0;
+      const activityDetail = document.getElementById("objectivesActivityInput").value.trim();
+      const reflection = document.getElementById("reflectionInput").value.trim();
+
+      const plans = getPlans();
+      plans.unshift({
+        id: "plan-" + Date.now(),
+        teacher: TEACHER_NAME,
+        week,
+        gradeSubject,
+        unitPlan,
+        plannedHours,
+        submittedHours,
+        activityDetail,
+        reflection,
+        status: "รอตรวจ",
+        comment: "",
+        checkedAt: ""
+      });
+
+      setPlans(plans);
+      document.getElementById("planForm").reset();
+      document.getElementById("plannedHoursInput").value = 1;
+      document.getElementById("submittedHoursInput").value = 1;
+      document.getElementById("addMsg").textContent = "เพิ่มแผน \"" + unitPlan + "\" เข้าสู่หน้าตรวจของท่านพ่อประมวลแล้วครับ";
+      renderAll();
+    }
+
+    function resetDemoPlans() {
+      setPlans([...INITIAL_PLANS]);
+      document.getElementById("addMsg").textContent = "คืนค่าแผนตัวอย่างเริ่มต้นเรียบร้อยแล้วครับ";
+      renderAll();
+    }
+
+    function applyPresetToPlan(planId, presetText) {
+      const textarea = document.getElementById("comment-" + planId);
+      if (textarea) {
+        textarea.value = presetText;
+        textarea.focus();
+      }
+    }
+
+    function evaluatePlan(planId, decisionStatus) {
+      const textarea = document.getElementById("comment-" + planId);
+      const comment = textarea ? textarea.value.trim() : "";
+      const checkedAt = new Date().toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+
+      const plans = getPlans().map((p) => {
+        if (p.id === planId) {
+          return {
+            ...p,
+            status: decisionStatus,
+            comment: comment,
+            checkedAt: checkedAt
+          };
+        }
+        return p;
+      });
+
+      setPlans(plans);
+      renderAll();
+      const msgEl = document.getElementById("saved-msg-" + planId);
+      if (msgEl) {
+        msgEl.textContent = "บันทึกผลการประเมิน (" + decisionStatus + ") เมื่อ " + checkedAt + " แล้วครับ";
+      }
+    }
+
+    function renderDirectorCards() {
+      const allPlans = getPlans();
+      const statusFilter = document.getElementById("filterStatus").value;
+      const keyword = document.getElementById("filterKeyword").value.trim().toLowerCase();
+
+      const totalCount = allPlans.length;
+      const passedCount = allPlans.filter((p) => p.status === "ผ่าน / อนุมัติแล้ว").length;
+      const fixCount = allPlans.filter((p) => p.status === "ให้ปรับปรุงเพิ่มเติม").length;
+      const waitCount = allPlans.filter((p) => p.status === "รอตรวจ").length;
+
+      document.getElementById("directorStatsBox").innerHTML =
+        `แผนทั้งหมด ${totalCount} แผน • ผ่านแล้ว ${passedCount} • ปรับปรุง ${fixCount} • รอตรวจ ${waitCount}`;
+
+      const filtered = allPlans.filter((p) => {
+        const matchStatus = statusFilter === "ALL" || p.status === statusFilter;
+        const hay = `${p.week} ${p.gradeSubject} ${p.unitPlan} ${p.activityDetail} ${p.reflection}`.toLowerCase();
+        const matchKeyword = !keyword || hay.includes(keyword);
+        return matchStatus && matchKeyword;
+      });
+
+      const container = document.getElementById("directorPlansContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center;color:#475569;">ไม่พบแผนการสอนที่ตรงกับเงื่อนไขที่เลือกครับ</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((p, idx) => {
+          let cardClass = "";
+          let badgeClass = "badge-wait";
+          if (p.status === "ผ่าน / อนุมัติแล้ว") {
+            cardClass = "is-pass";
+            badgeClass = "badge-pass";
+          } else if (p.status === "ให้ปรับปรุงเพิ่มเติม") {
+            cardClass = "is-fix";
+            badgeClass = "badge-fix";
+          }
+
+          const diff = p.plannedHours - p.submittedHours;
+
+          return `
+            <div class="plan-eval-card ${cardClass}">
+              <div class="plan-top-row">
+                <div>
+                  <div class="plan-meta">ลำดับที่ ${idx + 1} • ผู้สอน: ${p.teacher} • ${p.week}</div>
+                  <h3 class="plan-title">${p.gradeSubject} — ${p.unitPlan}</h3>
+                </div>
+                <div style="text-align:right;">
+                  <span class="badge ${badgeClass}">${p.status}</span>
+                  ${p.checkedAt ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">ตรวจเมื่อ: ${p.checkedAt}</div>` : ""}
+                </div>
+              </div>
+
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <div class="lbl">จำนวนแผนที่สอนจริง / ส่งจริง</div>
+                  <div><strong>สอนจริง ${p.plannedHours} คาบ</strong> / ส่งจริง ${p.submittedHours} คาบ (ส่วนต่าง ${diff})</div>
+                </div>
+                <div class="detail-box">
+                  <div class="lbl">กิจกรรม / ใบงาน / แนวทางการสอน</div>
+                  <div>${p.activityDetail}</div>
+                </div>
+              </div>
+
+              <div class="detail-box" style="margin-bottom:10px;">
+                <div class="lbl">บันทึกผลการสอน ปัญหาอุปสรรค และแนวทางแก้ไข</div>
+                <div>${p.reflection}</div>
+              </div>
+
+              <div class="eval-box">
+                <label for="comment-${p.id}" style="color:#78350f;">
+                  ผลการประเมินและข้อเสนอแนะของท่านพ่อประมวล (ผอ.ปณิธาน กมลเศษ) สำหรับแผนนี้:
+                </label>
+
+                <div class="preset-bar">
+                  <button type="button" class="btn-preset" onclick="applyPresetToPlan('${p.id}', 'ตรวจแล้ว แผนการสอนและบันทึกหลังสอนชัดเจน ครบถ้วนตามหน่วยการเรียนรู้')">
+                    ครบถ้วน ชัดเจนดี
+                  </button>
+                  <button type="button" class="btn-preset" onclick="applyPresetToPlan('${p.id}', 'ตรวจแล้ว เน้นช่วยติดตามนักเรียนที่ยังทำได้ช้าหรือขาดอีกเล็กน้อยในคาบถัดไป')">
+                    เน้นช่วยนักเรียนที่ขาดอีกนิดเดียว
+                  </button>
+                  <button type="button" class="btn-preset" onclick="applyPresetToPlan('${p.id}', 'ให้ตรวจสอบรายละเอียดแผนและจำนวนคาบที่ส่งให้ครบถ้วนสมบูรณ์ยิ่งขึ้น')">
+                    ตรวจยอดและรายละเอียดเพิ่ม
+                  </button>
+                </div>
+
+                <textarea id="comment-${p.id}" rows="2" placeholder="พิมพ์ข้อเสนอแนะเพิ่มเติม หรือกดปุ่มข้อความด้านบนได้เลยครับ...">${p.comment || ""}</textarea>
+
+                <div class="eval-actions">
+                  <button type="button" class="btn btn-success" onclick="evaluatePlan('${p.id}', 'ผ่าน / อนุมัติแล้ว')">
+                    ✓ ผ่าน / อนุมัติแผนนี้
+                  </button>
+                  <button type="button" class="btn btn-danger" onclick="evaluatePlan('${p.id}', 'ให้ปรับปรุงเพิ่มเติม')">
+                    ! ให้ปรับปรุงเพิ่มเติม
+                  </button>
+                </div>
+
+                <div id="saved-msg-${p.id}" class="msg-ok"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderSummaryTable() {
+      const plans = getPlans();
+      const tbody = document.getElementById("summaryBody");
+      tbody.innerHTML = plans
+        .map((p) => {
+          let badgeClass = "badge-wait";
+          if (p.status === "ผ่าน / อนุมัติแล้ว") badgeClass = "badge-pass";
+          else if (p.status === "ให้ปรับปรุงเพิ่มเติม") badgeClass = "badge-fix";
+
+          return `
+            <tr>
+              <td>
+                <div><strong>${p.teacher}</strong></div>
+                <div>${p.week}</div>
+                <div><strong>${p.gradeSubject}</strong></div>
+              </td>
+              <td>
+                <div><strong>${p.unitPlan}</strong></div>
+                <div style="font-size:13px;color:#475569;margin-top:4px;">${p.activityDetail}</div>
+              </td>
+              <td>สอน ${p.plannedHours} / ส่ง ${p.submittedHours}</td>
+              <td>${p.reflection}</td>
+              <td>
+                <span class="badge ${badgeClass}">${p.status}</span>
+                ${p.comment ? `<div style="margin-top:6px;font-size:13px;color:#334155;"><strong>ความเห็นพ่อประมวล:</strong> ${p.comment}</div>` : ""}
+                ${p.checkedAt ? `<div style="font-size:12px;color:#64748b;margin-top:2px;">${p.checkedAt}</div>` : ""}
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      renderDirectorCards();
+      renderSummaryTable();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

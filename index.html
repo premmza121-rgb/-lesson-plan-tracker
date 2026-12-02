@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบส่งงานและคลังผลงานคอมพิวเตอร์ - โรงเรียนประชานิยมปณิธานพัฒน์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Sarabun", "TH SarabunPSK", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+      color: #fff;
+      padding: 24px 16px 28px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 4px solid var(--accent);
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .school-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fde68a;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(21px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 15px;
+    }
+    .header-stats-pill {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: right;
+      min-width: 190px;
+    }
+    .header-stats-pill .num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fde68a;
+      line-height: 1.1;
+    }
+    .header-stats-pill .lbl {
+      font-size: 13px;
+      opacity: 0.88;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px 50px;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      background: #fff;
+      padding: 8px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.28);
+    }
+    .lock-tag {
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.08);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .tab-btn.active .lock-tag {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .panel { display: none; animation: fadeIn 0.22s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pr-banner {
+      background: linear-gradient(120deg, #eff6ff 0%, #ffffff 60%, #fefce8 100%);
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--primary-light);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .pr-banner h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      color: var(--primary);
+    }
+    .pr-banner p {
+      margin: 0;
+      font-size: 14.5px;
+      color: #334155;
+      max-width: 760px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 140px 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 15px; color: #1e293b; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15.5px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .btn {
+      background: var(--primary-light);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--primary); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 6px 12px; font-size: 13.5px; border-radius: 8px; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover { background: #f8fafc; border-color: var(--primary-light); }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-green:hover { background: #166534; }
+    .btn-del { background: #dc2626; color: #fff; }
+    .btn-del:hover { background: #b91c1c; }
+
+    .status {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      display: none;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .status:empty { display: none !important; }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); border: 1px solid #86efac; }
+    .status.err { display: block; background: var(--err-bg); color: var(--err-text); border: 1px solid #fca5a5; }
+    .status.warn { display: block; background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fcd34d; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .toolbar input, .toolbar select { max-width: 220px; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .work-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .work-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+    }
+    .work-card.featured {
+      border: 2px solid var(--accent);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.16);
+    }
+    .featured-ribbon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      z-index: 2;
+    }
+    .work-cover {
+      width: 100%;
+      height: 195px;
+      background: #0f172a;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .work-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .work-card:hover .work-cover img {
+      transform: scale(1.04);
+    }
+    .work-cover iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .work-cover-placeholder {
+      text-align: center;
+      padding: 16px;
+      color: #334155;
+      background: linear-gradient(135deg, #dbeafe, #eff6ff);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-badge-strip {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .work-body {
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .work-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .badge-gold {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .badge-purple {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+    .work-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 4px;
+      line-height: 1.35;
+    }
+    .work-author {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .work-desc {
+      font-size: 14px;
+      color: #475569;
+      margin: 0 0 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .teacher-praise-mini {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #166534;
+      margin-bottom: 12px;
+    }
+    .work-footer {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--primary-light);
+    }
+    .kpi-card.gold { border-top-color: var(--accent); }
+    .kpi-card.green { border-top-color: #16a34a; }
+    .kpi-card.purple { border-top-color: #7c3aed; }
+    .kpi-label { font-size: 14px; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 30px; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .kpi-sub { font-size: 13px; color: #475569; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .bar-label {
+      width: 65px;
+      font-weight: 700;
+      color: #1e293b;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      flex: 1;
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .bar-val {
+      width: 48px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .type-stat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+    }
+    .type-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 880px; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 15px;
+    }
+    th { background: #f8fafc; font-weight: 800; color: #1e293b; }
+    .media-thumb {
+      width: 110px;
+      height: 74px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .table-embed {
+      width: 220px;
+      height: 130px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .preview-box {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      background: #f8fafc;
+      display: none;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      display: block;
+      margin-top: 8px;
+    }
+    .note-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      margin-top: 14px;
+    }
+
+    .lock-screen {
+      max-width: 420px;
+      margin: 24px auto;
+      text-align: center;
+      padding: 28px 22px;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+      overflow-y: auto;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: #fff;
+      padding: 22px;
+      border-radius: 16px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    .modal-content img.full-img {
+      max-width: 100%;
+      max-height: 62vh;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto 14px;
+      border: 1px solid var(--border);
+    }
+    .modal-embed-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 14px;
+    }
+    .modal-embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; font-size: 14px; }
+      header, .nav-bar, .no-print, #gallery-panel, #student-panel, #teacher-panel, .modal {
+        display: none !important;
+      }
+      #dashboard-panel { display: block !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card, .kpi-card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+      .print-only { display: block !important; }
+      .print-header {
+        text-align: center;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+      }
+      .print-sign {
+        margin-top: 36px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        text-align: center;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="school-badge">🏫 โรงเรียนประชานิยมปณิธานพัฒน์ • สพป.ร้อยเอ็ด เขต 3</div>
+        <h1>ระบบส่งงานและคลังผลงานวิชาคอมพิวเตอร์ / วิทยาการคำนวณ</h1>
+        <p>กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี (ระดับชั้น ป.3/1 – ม.3/1) • ผู้สอน: นายเปรม เยาวไชย (ครูติ๊ก)</p>
+      </div>
+      <div class="header-stats-pill">
+        <div class="num" id="header-total-count">0</div>
+        <div class="lbl">ชิ้นงานในคลังผลงานทั้งหมด</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="config-warning" class="status"></div>
+
+    <nav class="nav-bar" aria-label="เมนูหลัก">
+      <button type="button" class="tab-btn active" data-tab="gallery-panel">🖼️ แกลเลอรีประชาสัมพันธ์</button>
+      <button type="button" class="tab-btn" data-tab="student-panel">📤 หน้าส่งงานนักเรียน</button>
+      <button type="button" class="tab-btn" data-tab="dashboard-panel">📊 รายงานสรุปผู้บริหาร</button>
+      <button type="button" class="tab-btn" data-tab="teacher-panel">🔐 จัดการผลงาน (ครูเปรม) <span class="lock-tag" id="lock-badge">ล็อกอยู่</span></button>
+    </nav>
+
+    <!-- 1. แกลเลอรีประชาสัมพันธ์ -->
+    <section id="gallery-panel" class="panel active">
+      <div class="pr-banner">
+        <div>
+          <h2>🌟 นิทรรศการผลงานดิจิทัลนักเรียน โรงเรียนประชานิยมปณิธานพัฒน์</h2>
+          <p>
+            รวบรวมผลงานสร้างสรรค์ด้านเทคโนโลยีสารสนเทศ การออกแบบกราฟิก การเขียนโปรแกรม และสื่อดิจิทัลของนักเรียนชั้นประถมศึกษาปีที่ 3 ถึงมัธยมศึกษาปีที่ 3 เพื่อส่งเสริมทักษะแห่งศตวรรษที่ 21 และเผยแพร่ความภาคภูมิใจสู่ผู้ปกครองและชุมชน
+          </p>
+        </div>
+        <button type="button" class="btn" onclick="switchTab('student-panel')">+ นักเรียนส่งผลงานใหม่</button>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <select id="gal-filter-room">
+            <option value="ALL">ทุกห้องเรียน (ป.3/1 - ม.3/1)</option>
+            <option>ป.3/1</option><option>ป.3/2</option>
+            <option>ป.4/1</option><option>ป.4/2</option>
+            <option>ป.5/1</option><option>ป.5/2</option>
+            <option>ป.6/1</option><option>ป.6/2</option><option>ป.6/3</option>
+            <option>ม.1/1</option><option>ม.2/1</option><option>ม.3/1</option>
+          </select>
+          <select id="gal-filter-featured">
+            <option value="ALL">ผลงานทั้งหมด</option>
+            <option value="FEATURED">⭐ เฉพาะผลงานดีเด่น / แนะนำ</option>
+          </select>
+          <select id="gal-filter-type">
+            <option value="ALL">ทุกประเภทสื่อ</option>
+            <option value="image">รูปภาพ / กราฟิก</option>
+            <option value="video">คลิปวิดีโอ (YouTube / Drive)</option>
+            <option value="link">ลิงก์ผลงานออนไลน์</option>
+          </select>
+          <input id="gal-search" type="search" placeholder="ค้นหาชื่อนักเรียน หรือหัวข้อผลงาน..." />
+        </div>
+
+        <div id="gal-summary" style="color:var(--muted);font-weight:700;margin-bottom:14px;font-size:14.5px;">
+          กำลังโหลดคลังผลงาน...
+        </div>
+
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. หน้าส่งงานนักเรียน -->
+    <section id="student-panel" class="panel">
+      <div class="card">
+        <h2 class="card-title">📤 ส่งผลงานนักเรียน (แนบรูปภาพ / วางลิงก์คลิปวิดีโอ YouTube หรือ Google Drive)</h2>
+        <form id="submit-form">
+          <div class="grid-2">
+            <div class="field">
+              <label for="room">ห้องเรียน *</label>
+              <select id="room" required>
+                <option value="">-- เลือกห้องเรียน --</option>
+                <option>ป.3/1</option><option>ป.3/2</option>
+                <option>ป.4/1</option><option>ป.4/2</option>
+                <option>ป.5/1</option><option>ป.5/2</option>
+                <option>ป.6/1</option><option>ป.6/2</option><option>ป.6/3</option>
+                <option>ม.1/1</option><option>ม.2/1</option><option>ม.3/1</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="seat-no">เลขที่ *</label>
+              <input id="seat-no" type="number" min="1" max="60" placeholder="เช่น 12" required />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="prefix">คำนำหน้า *</label>
+              <select id="prefix" required>
+                <option value="ด.ช.">ด.ช.</option>
+                <option value="ด.ญ.">ด.ญ.</option>
+                <option value="นาย">นาย</option>
+                <option value="นางสาว">นางสาว</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="student-name">ชื่อ - นามสกุล *</label>
+              <input id="student-name" type="text" placeholder="พิมพ์ชื่อและนามสกุล (ไม่ต้องใส่คำนำหน้าซ้ำ)" required />
+            </div>
+            <div class="field">
+              <label for="topic">หัวข้อใบงาน / ชิ้นงาน *</label>
+              <input id="topic" type="text" placeholder="เช่น การ์ดวันอวยพรปีใหม่, คลิปสั้น, Scratch 3.0" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="media-file">แนบรูปภาพผลงานจากมือถือ/คอมพิวเตอร์ (ระบบย่อขนาดอัตโนมัติ)</label>
+            <input id="media-file" type="file" accept="image/*" />
+            <div id="preview-box" class="preview-box">
+              <div id="preview-meta" style="font-size:14px;color:#475569;font-weight:700;"></div>
+              <div id="preview-media"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="work-url">ลิงก์ผลงาน / ลิงก์คลิปวิดีโอ (YouTube / Google Drive / TikTok / Canva / Scratch)</label>
+            <input id="work-url" type="url" placeholder="เช่น https://youtu.be/... หรือ https://drive.google.com/file/d/.../view" />
+          </div>
+
+          <div class="field">
+            <label for="detail">รายละเอียดเพิ่มเติม / แนวคิดการออกแบบผลงาน</label>
+            <textarea id="detail" placeholder="อธิบายสั้น ๆ เกี่ยวกับชิ้นงานที่ส่ง เช่น ใช้โปรแกรมอะไรทำ และสื่อความหมายอย่างไร"></textarea>
+          </div>
+
+          <button type="submit" class="btn" id="submit-btn">✅ ยืนยันการส่งงาน</button>
+          <div id="submit-status" class="status"></div>
+
+          <div class="note-box">
+            <strong>คำแนะนำการส่งงาน:</strong>
+            <br>• <strong>ส่งรูปภาพ:</strong> เลือกรูปจากมือถือแล้วกดส่งได้ทันที ระบบจะย่อขนาดอัตโนมัติและบันทึกลงฐานข้อมูลให้ครบทุกคน
+            <br>• <strong>ส่งคลิปวิดีโอ:</strong> อัปโหลดคลิปลง <strong>YouTube</strong> หรือ <strong>Google Drive</strong> (ตั้งค่าสิทธิ์เป็น <em>"ทุกคนที่มีลิงก์ดูได้"</em>) แล้วนำลิงก์มาวางในช่อง <em>"ลิงก์ผลงาน"</em> ระบบจะแปลงเป็นเครื่องเล่นวิดีโอให้ดูบนหน้าเว็บได้ทันทีโดยไม่ต้องใช้ Firebase Storage ครับ
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. รายงานสรุปผู้บริหาร -->
+    <section id="dashboard-panel" class="panel">
+      <div class="print-only print-header">
+        <h2 style="margin:0 0 4px;">รายงานสรุปผลการส่งงานและคลังผลงานนักเรียน</h2>
+        <div style="font-size:16px;font-weight:700;">รายวิชาคอมพิวเตอร์พื้นฐาน / วิทยาการคำนวณ • โรงเรียนประชานิยมปณิธานพัฒน์</div>
+        <div style="font-size:14px;">สำนักงานเขตพื้นที่การศึกษาประถมศึกษาร้อยเอ็ด เขต 3 • ข้อมูล ณ วันที่ <span id="print-date"></span></div>
+      </div>
+
+      <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:20px;color:var(--primary);">📊 รายงานสรุปสถิติและหลักฐานการจัดการเรียนรู้</h2>
+          <div style="font-size:14px;color:var(--muted);">ใช้ประกอบการรายงานผู้บริหาร การประเมินวิทยฐานะ และการประกันคุณภาพการศึกษา</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-green" id="dash-export-csv">📥 ส่งออก Excel (CSV)</button>
+          <button type="button" class="btn" onclick="window.print()">🖨️ พิมพ์รายงานสรุป (A4)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">ผลงานในระบบทั้งหมด</div>
+          <div class="kpi-value" id="kpi-total">0</div>
+          <div class="kpi-sub">ชิ้นงานจากทุกห้องเรียน</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">ตรวจประเมินแล้ว</div>
+          <div class="kpi-value" id="kpi-checked">0</div>
+          <div class="kpi-sub" id="kpi-checked-pct">คิดเป็น 0% ของงานทั้งหมด</div>
+        </div>
+        <div class="kpi-card gold">
+          <div class="kpi-label">ผลงานดีเด่น / แนะนำ</div>
+          <div class="kpi-value" id="kpi-featured">0</div>
+          <div class="kpi-sub">คัดเลือกเผยแพร่ประชาสัมพันธ์</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">ห้องเรียนที่ส่งงานแล้ว</div>
+          <div class="kpi-value" id="kpi-rooms">0 / 12</div>
+          <div class="kpi-sub">ช่วงชั้น ป.3/1 – ม.3/1</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3 class="card-title" style="font-size:17px;">📈 สถิติจำนวนผลงานแยกตามห้องเรียน</h3>
+          <div id="room-chart-container"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="font-size:17px;">🗂️ สัดส่วนประเภทสื่อผลงานนักเรียน</h3>
+          <div id="type-chart-container" class="type-stat-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="font-size:17px;">📋 ตารางสรุปข้อมูลรายห้องเรียน</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ห้องเรียน</th>
+                <th>จำนวนผลงาน (ชิ้น)</th>
+                <th>ตรวจแล้ว (ชิ้น)</th>
+                <th>ผลงานดีเด่น (ชิ้น)</th>
+                <th>หัวข้อผลงานล่าสุด</th>
+              </tr>
+            </thead>
+            <tbody id="dash-room-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="print-only print-sign">
+        <div>
+          <br><br>ลงชื่อ ...................................................... ผู้รายงาน
+          <br>( นายเปรม เยาวไชย )
+          <br>ครูผู้สอนวิชาคอมพิวเตอร์ / วิทยาการคำนวณ
+        </div>
+        <div>
+          <br><br>ลงชื่อ ...................................................... ผู้รับรอง
+          <br>( นายปณิธาน กมลเศษ )
+          <br>ผู้อำนวยการโรงเรียนประชานิยมปณิธานพัฒน์
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. จัดการผลงาน (ครูเปรม) -->
+    <section id="teacher-panel" class="panel">
+      <div id="teacher-lock-box" class="lock-screen">
+        <div style="font-size:42px;margin-bottom:8px;">🔐</div>
+        <h2 style="margin:0 0 6px;color:var(--primary);">พื้นที่จัดการสำหรับครูผู้สอน</h2>
+        <p style="margin:0 0 16px;font-size:14.5px;color:var(--muted);">
+          กรุณากรอกรหัสผ่านเพื่อตรวจให้คะแนน คัดเลือกผลงานดีเด่น หรือลบรายการข้อมูล
+        </p>
+        <div class="field">
+          <input id="teacher-pin-input" type="password" placeholder="กรอกรหัสผ่าน (ค่าเริ่มต้น: 1234)" style="text-align:center;font-size:18px;letter-spacing:2px;" />
+        </div>
+        <button type="button" class="btn" style="width:100%;" id="unlock-btn">ปลดล็อกเข้าสู่ระบบจัดการ</button>
+        <div id="lock-status" class="status"></div>
+      </div>
+
+      <div id="teacher-admin-area" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <span>🛠️ คลังผลงานนักเรียนและการตรวจประเมิน (ซิงก์อัตโนมัติ)</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" id="change-pin-btn">🔑 เปลี่ยนรหัสผ่าน</button>
+              <button type="button" class="btn btn-sm btn-del" id="lock-now-btn">🔒 ล็อกหน้าจอ</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <select id="filter-room">
+              <option value="ALL">ทุกห้องเรียน (ป.3/1 - ม.3/1)</option>
+              <option>ป.3/1</option><option>ป.3/2</option>
+              <option>ป.4/1</option><option>ป.4/2</option>
+              <option>ป.5/1</option><option>ป.5/2</option>
+              <option>ป.6/1</option><option>ป.6/2</option><option>ป.6/3</option>
+              <option>ม.1/1</option><option>ม.2/1</option><option>ม.3/1</option>
+            </select>
+            <select id="filter-type">
+              <option value="ALL">ทุกประเภทผลงาน</option>
+              <option value="image">เฉพาะรูปภาพ</option>
+              <option value="video">เฉพาะคลิปวิดีโอ</option>
+              <option value="link">เฉพาะลิงก์ / ข้อความ</option>
+            </select>
+            <select id="filter-status">
+              <option value="ALL">ทุกสถานะการตรวจ</option>
+              <option value="UNCHECKED">⏳ รอตรวจ</option>
+              <option value="CHECKED">✅ ตรวจแล้ว</option>
+              <option value="FEATURED">⭐ ผลงานดีเด่น</option>
+            </select>
+            <input id="search-input" type="search" placeholder="ค้นหาชื่อ หรือหัวข้อผลงาน..." />
+            <button type="button" class="btn btn-sm btn-green" id="export-csv-btn">📥 ส่งออก CSV (เปิดใน Excel)</button>
+          </div>
+
+          <div id="summary-bar" style="color:var(--muted);margin-bottom:10px;font-weight:700;font-size:14.5px;">
+            กำลังเชื่อมต่อฐานข้อมูล...
+          </div>
+          <div id="teacher-status" class="status"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>เวลาที่ส่ง</th>
+                  <th>ห้อง / เลขที่</th>
+                  <th>ชื่อ - นามสกุล</th>
+                  <th>หัวข้อผลงาน</th>
+                  <th>สื่อ / หลักฐาน</th>
+                  <th>ผลการประเมิน</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="submissions-tbody">
+                <tr><td colspan="7">กำลังโหลดข้อมูล...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- โมดัล 1: ดูรายละเอียดผลงานเต็ม -->
+  <div id="detail-modal" class="modal">
+    <div class="modal-content">
+      <div id="detail-modal-body"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+        <button type="button" class="btn btn-sm btn-green" id="copy-share-btn">📋 คัดลอกข้อความประชาสัมพันธ์</button>
+        <button type="button" class="btn btn-sm btn-outline" id="close-detail-btn">ปิดหน้าต่าง</button>
+      </div>
+      <div id="share-toast" class="status" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- โมดัล 2: ตรวจให้คะแนน / ใส่คำชม / ปักหมุดผลงานดีเด่น -->
+  <div id="review-modal" class="modal">
+    <div class="modal-content" style="max-width:520px;">
+      <h3 style="margin:0 0 8px;color:var(--primary);">📝 ตรวจประเมินผลงานนักเรียน</h3>
+      <div id="review-student-info" style="font-size:14.5px;color:#334155;margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:8px;"></div>
+
+      <input type="hidden" id="review-doc-id" />
+
+      <div class="field">
+        <label for="review-score">ระดับผลการประเมิน / คะแนน</label>
+        <select id="review-score">
+          <option value="">-- ยังไม่ระบุระดับคะแนน --</option>
+          <option value="ดีเยี่ยม (10/10)">⭐⭐⭐⭐ ดีเยี่ยม (10/10)</option>
+          <option value="ดีมาก (9/10)">⭐⭐⭐ ดีมาก (9/10)</option>
+          <option value="ดี (8/10)">⭐⭐ ดี (8/10)</option>
+          <option value="ผ่านเกณฑ์ (7/10)">✅ ผ่านเกณฑ์ (7/10)</option>
+          <option value="ควรปรับปรุงเพิ่มเติม">🔄 ควรปรับปรุงเพิ่มเติม</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="review-note">คำชมเชย / ข้อเสนอแนะจากครูเปรม</label>
+        <textarea id="review-note" placeholder="เช่น ออกแบบได้สวยงาม จัดองค์ประกอบภาพดีมาก ตั้งใจทำงานดีเยี่ยมครับ"></textarea>
+      </div>
+
+      <div class="field" style="background:#fffbeb;padding:10px 12px;border-radius:10px;border:1px solid #fde68a;">
+        <label style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;">
+          <input type="checkbox" id="review-featured" style="width:20px;height:20px;" />
+          <span>⭐ ปักหมุดเป็น <strong>"ผลงานดีเด่น / แนะนำ"</strong> ขึ้นหน้าแกลเลอรีประชาสัมพันธ์</span>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="btn btn-outline" id="close-review-btn">ยกเลิก</button>
+        <button type="button" class="btn btn-green" id="save-review-btn">💾 บันทึกผลการตรวจ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- โมดัล 3: ยืนยันก่อนลบข้อมูล -->
+  <div id="delete-modal" class="modal">
+    <div class="modal-content" style="max-width:440px;text-align:center;">
+      <div style="font-size:40px;margin-bottom:6px;">⚠️</div>
+      <h3 style="margin:0 0 8px;color:#991b1b;">ยืนยันการลบรายการผลงาน</h3>
+      <p id="delete-target-text" style="font-size:15px;color:#334155;margin:0 0 18px;"></p>
+      <input type="hidden" id="delete-doc-id" />
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button type="button" class="btn btn-outline" id="cancel-delete-btn">ยกเลิก</button>
+        <button type="button" class="btn btn-del" id="confirm-delete-btn">🗑️ ยืนยันลบถาวร</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBH-9ix5jXjuY_sU86hnUt0Ux6TB_J5SxE",
+      authDomain: "prem-1cb06.firebaseapp.com",
+      projectId: "prem-1cb06",
+      storageBucket: "prem-1cb06.firebasestorage.app",
+      messagingSenderId: "458299895747",
+      appId: "1:458299895747:web:7014fa3e4cbc7924ca5776"
+    };
+
+    const ALL_ROOMS = [
+      "ป.3/1", "ป.3/2", "ป.4/1", "ป.4/2",
+      "ป.5/1", "ป.5/2", "ป.6/1", "ป.6/2", "ป.6/3",
+      "ม.1/1", "ม.2/1", "ม.3/1"
+    ];
+
+    const configWarning = document.getElementById("config-warning");
+    const isUnconfigured = !firebaseConfig.apiKey || firebaseConfig.apiKey.includes("YOUR_");
+    if (isUnconfigured) {
+      configWarning.className = "status err";
+      configWarning.textContent = "⚠️ ยังไม่ได้ใส่ค่า firebaseConfig จริงในไฟล์ index.html";
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const submissionsRef = collection(db, "computer_submissions");
+
+    let allItems = [];
+    let currentPreviewUrl = "";
+    let currentShareText = "";
+    let isTeacherUnlocked = sessionStorage.getItem("kp_teacher_unlocked") === "1";
+
+    const tabs = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+    const form = document.getElementById("submit-form");
+    const fileInput = document.getElementById("media-file");
+    const previewBox = document.getElementById("preview-box");
+    const previewMeta = document.getElementById("preview-meta");
+    const previewMedia = document.getElementById("preview-media");
+    const submitBtn = document.getElementById("submit-btn");
+    const submitStatus = document.getElementById("submit-status");
+    const teacherStatus = document.getElementById("teacher-status");
+    const tbody = document.getElementById("submissions-tbody");
+
+    window.switchTab = function(tabId) {
+      tabs.forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+      panels.forEach((p) => p.classList.toggle("active", p.id === tabId));
+      if (tabId === "dashboard-panel") {
+        document.getElementById("print-date").textContent = new Date().toLocaleDateString("th-TH", {
+          year: "numeric", month: "long", day: "numeric"
+        });
+      }
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => window.switchTab(btn.dataset.tab));
+    });
+
+    function showStatus(el, type, msg, autoHideMs = 0) {
+      el.className = `status ${type}`;
+      el.textContent = msg;
+      if (autoHideMs > 0) {
+        setTimeout(() => {
+          el.textContent = "";
+          el.className = "status";
+        }, autoHideMs);
+      }
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function getFullDisplayName(item) {
+      const rawName = (item.studentName || "").trim();
+      const prefix = (item.prefix || "").trim();
+      if (!prefix) return rawName || "-";
+      if (rawName.startsWith("ด.ช.") || rawName.startsWith("ด.ญ.") || rawName.startsWith("นาย") || rawName.startsWith("นางสาว") || rawName.startsWith("นาง")) {
+        return rawName;
+      }
+      return `${prefix} ${rawName}`;
+    }
+
+    function formatDate(ts) {
+      if (!ts || !ts.toDate) return "เพิ่งส่ง";
+      return ts.toDate().toLocaleString("th-TH", {
+        dateStyle: "short",
+        timeStyle: "short"
+      });
+    }
+
+    // แปลงลิงก์ YouTube และ Google Drive ให้เป็น embed URL สำหรับเล่นวิดีโอ
+    function getVideoEmbedInfo(url = "") {
+      if (!url || !/^https?:\/\//i.test(url)) return null;
+
+      // YouTube: watch?v=, youtu.be/, shorts/, live/, embed/
+      const ytMatch = url.match(
+        /(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+      );
+      if (ytMatch && ytMatch[1]) {
+        return {
+          provider: "YouTube",
+          embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}`
+        };
+      }
+
+      // Google Drive: /file/d/<id>/... หรือ ?id=<id>
+      const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
+      if (driveFileMatch && driveFileMatch[1]) {
+        return {
+          provider: "Google Drive",
+          embedUrl: `https://drive.google.com/file/d/${driveFileMatch[1]}/preview`
+        };
+      }
+      const driveQueryMatch = url.match(/drive\.google\.com\/.*[?&]id=([A-Za-z0-9_-]+)/i);
+      if (driveQueryMatch && driveQueryMatch[1]) {
+        return {
+          provider: "Google Drive",
+          embedUrl: `https://drive.google.com/file/d/${driveQueryMatch[1]}/preview`
+        };
+      }
+
+      return null;
+    }
+
+    function getEffectiveMediaType(item) {
+      if (item.mediaType === "image" && item.mediaUrl) return "image";
+      if (item.mediaType === "video") return "video";
+      if (getVideoEmbedInfo(item.workUrl)) return "video";
+      return "link";
+    }
+
+    // Teacher Lock / Unlock
+    function getTeacherPin() {
+      return localStorage.getItem("kp_teacher_pin") || "1234";
+    }
+
+    function updateLockUI() {
+      const lockBox = document.getElementById("teacher-lock-box");
+      const adminArea = document.getElementById("teacher-admin-area");
+      const lockBadge = document.getElementById("lock-badge");
+      if (isTeacherUnlocked) {
+        lockBox.style.display = "none";
+        adminArea.style.display = "block";
+        lockBadge.textContent = "ปลดล็อกแล้ว";
+      } else {
+        lockBox.style.display = "block";
+        adminArea.style.display = "none";
+        lockBadge.textContent = "ล็อกอยู่";
+      }
+    }
+    updateLockUI();
+
+    document.getElementById("unlock-btn").addEventListener("click", () => {
+      const val = document.getElementById("teacher-pin-input").value.trim();
+      if (val === getTeacherPin()) {
+        isTeacherUnlocked = true;
+        sessionStorage.setItem("kp_teacher_unlocked", "1");
+        document.getElementById("teacher-pin-input").value = "";
+        document.getElementById("lock-status").textContent = "";
+        updateLockUI();
+      } else {
+        showStatus(document.getElementById("lock-status"), "err", "รหัสผ่านไม่ถูกต้อง (ค่าเริ่มต้นคือ 1234)");
+      }
+    });
+
+    document.getElementById("teacher-pin-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("unlock-btn").click();
+    });
+
+    document.getElementById("lock-now-btn").addEventListener("click", () => {
+      isTeacherUnlocked = false;
+      sessionStorage.removeItem("kp_teacher_unlocked");
+      updateLockUI();
+    });
+
+    document.getElementById("change-pin-btn").addEventListener("click", () => {
+      const newPin = prompt("ตั้งรหัสผ่านใหม่สำหรับหน้าจัดการของครู (ตัวเลขหรือตัวอักษรอย่างน้อย 4 ตัว):");
+      if (newPin && newPin.trim().length >= 4) {
+        localStorage.setItem("kp_teacher_pin", newPin.trim());
+        showStatus(teacherStatus, "ok", "✅ เปลี่ยนรหัสผ่านเรียบร้อยแล้ว", 4000);
+      } else if (newPin !== null) {
+        showStatus(teacherStatus, "err", "รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", 4000);
+      }
+    });
+
+    // Image Preview & Compression
+    function clearPreview() {
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = "";
+      }
+      previewMedia.innerHTML = "";
+      previewMeta.textContent = "";
+      previewBox.style.display = "none";
+    }
+
+    fileInput.addEventListener("change", () => {
+      clearPreview();
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      currentPreviewUrl = URL.createObjectURL(file);
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      previewMeta.textContent = `รูปภาพที่เลือก: ${file.name} (${sizeMb} MB)`;
+      previewBox.style.display = "block";
+      previewMedia.innerHTML = `<img src="${currentPreviewUrl}" alt="ตัวอย่างรูปภาพ" />`;
+    });
+
+    function compressImageToDataUrl(file, maxWidth = 1080, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("อ่านไฟล์รูปภาพไม่สำเร็จ"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("ไฟล์รูปภาพไม่ถูกต้อง"));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            if (dataUrl.length > 900000) {
+              resolve(canvas.toDataURL("image/jpeg", 0.5));
+            } else {
+              resolve(dataUrl);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function withTimeout(promise, ms, timeoutMessage) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(timeoutMessage)), ms))
+      ]);
+    }
+
+    // Student Submit (รองรับรูปภาพ + ลิงก์ YouTube / Google Drive / เว็บอื่น ๆ)
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isUnconfigured) {
+        showStatus(submitStatus, "err", "ส่งไม่สำเร็จ: กรุณาใส่ค่า firebaseConfig จริงในโค้ดก่อนครับ");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitStatus.textContent = "";
+      submitStatus.className = "status";
+
+      const file = fileInput.files[0] || null;
+      const workUrl = document.getElementById("work-url").value.trim();
+      const detail = document.getElementById("detail").value.trim();
+
+      if (!file && !workUrl && !detail) {
+        showStatus(submitStatus, "err", "กรุณาแนบรูปภาพ หรือใส่ลิงก์ (YouTube / Google Drive) / รายละเอียดผลงานอย่างน้อย 1 อย่าง");
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const room = document.getElementById("room").value;
+      const seatNo = Number(document.getElementById("seat-no").value);
+      const prefix = document.getElementById("prefix").value;
+      const rawName = document.getElementById("student-name").value.trim();
+      const studentName = rawName.startsWith(prefix) ? rawName : `${prefix} ${rawName}`;
+      const topic = document.getElementById("topic").value.trim();
+
+      try {
+        let mediaData = {
+          mediaUrl: "",
+          mediaType: getVideoEmbedInfo(workUrl) ? "video" : "link",
+          fileName: ""
+        };
+
+        if (file) {
+          showStatus(submitStatus, "warn", "กำลังย่อรูปภาพและบันทึกลงระบบ...");
+          const compressedDataUrl = await compressImageToDataUrl(file);
+          mediaData = {
+            mediaUrl: compressedDataUrl,
+            mediaType: "image",
+            fileName: file.name
+          };
+        }
+
+        await withTimeout(
+          addDoc(submissionsRef, {
+            room,
+            seatNo,
+            prefix,
+            studentName,
+            topic,
+            workUrl,
+            detail,
+            score: "",
+            teacherNote: "",
+            isFeatured: false,
+            ...mediaData,
+            createdAt: serverTimestamp()
+          }),
+          15000,
+          "บันทึกข้อมูลลงฐานข้อมูลหมดเวลา: กรุณาตรวจการเชื่อมต่ออินเทอร์เน็ต"
+        );
+
+        showStatus(
+          submitStatus,
+          "ok",
+          `✅ ส่งงานสำเร็จแล้ว: ${studentName} (${room} เลขที่ ${seatNo}) ผลงานขึ้นหน้าแกลเลอรีและหน้าจอครูเปรมเรียบร้อยครับ`
+        );
+        form.reset();
+        clearPreview();
+      } catch (err) {
+        console.error(err);
+        showStatus(submitStatus, "err", `❌ ส่งงานไม่สำเร็จ: ${err.message || err.code || "เกิดข้อผิดพลาด"}`);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Render 1: Public Showcase Gallery
+    function renderGallery() {
+      const roomVal = document.getElementById("gal-filter-room").value;
+      const featVal = document.getElementById("gal-filter-featured").value;
+      const typeVal = document.getElementById("gal-filter-type").value;
+      const kw = document.getElementById("gal-search").value.trim().toLowerCase();
+
+      const sorted = [...allItems].sort((a, b) => {
+        const fa = a.isFeatured ? 1 : 0;
+        const fb = b.isFeatured ? 1 : 0;
+        if (fb !== fa) return fb - fa;
+        const ta = a.createdAt?.seconds || 0;
+        const tb = b.createdAt?.seconds || 0;
+        return tb - ta;
+      });
+
+      const filtered = sorted.filter((item) => {
+        const matchRoom = roomVal === "ALL" || item.room === roomVal;
+        const matchFeat = featVal === "ALL" || item.isFeatured === true;
+        const itemType = getEffectiveMediaType(item);
+        const matchType = typeVal === "ALL" || itemType === typeVal;
+        const text = `${getFullDisplayName(item)} ${item.topic || ""} ${item.detail || ""} ${item.room || ""}`.toLowerCase();
+        const matchKw = !kw || text.includes(kw);
+        return matchRoom && matchFeat && matchType && matchKw;
+      });
+
+      document.getElementById("gal-summary").textContent =
+        `กำลังแสดงผลงาน ${filtered.length} ชิ้น จากทั้งหมด ${allItems.length} ชิ้น`;
+
+      const grid = document.getElementById("gallery-grid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--muted);">ไม่พบผลงานตามเงื่อนไขที่เลือก</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const fullName = getFullDisplayName(item);
+        const isImg = item.mediaType === "image" && item.mediaUrl;
+        const embedInfo = getVideoEmbedInfo(item.workUrl);
+
+        let coverHtml = "";
+        if (isImg) {
+          coverHtml = `
+            <div class="work-cover js-open-detail" data-id="${escapeHtml(item.id)}">
+              <img src="${escapeHtml(item.mediaUrl)}" alt="${escapeHtml(item.topic || "ผลงานนักเรียน")}" loading="lazy" />
+            </div>`;
+        } else if (embedInfo) {
+          coverHtml = `
+            <div class="work-cover">
+              <iframe src="${escapeHtml(embedInfo.embedUrl)}" title="${escapeHtml(item.topic || "วิดีโอผลงาน")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+              <div class="video-badge-strip">🎬 ${escapeHtml(embedInfo.provider)}</div>
+            </div>`;
+        } else {
+          coverHtml = `
+            <div class="work-cover js-open-detail" data-id="${escapeHtml(item.id)}">
+              <div class="work-cover-placeholder">
+                <div style="font-size:36px;">🔗</div>
+                <div style="font-weight:700;font-size:14px;margin-top:4px;color:var(--primary);">คลิกดูรายละเอียด / ลิงก์ผลงาน</div>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <article class="work-card ${item.isFeatured ? "featured" : ""}">
+            ${item.isFeatured ? `<div class="featured-ribbon">⭐ ผลงานดีเด่น</div>` : ""}
+            ${coverHtml}
+            <div class="work-body">
+              <div class="work-meta-top">
+                <span class="badge">${escapeHtml(item.room || "-")} • เลขที่ ${escapeHtml(item.seatNo ?? "-")}</span>
+                ${item.score ? `<span class="badge badge-green">${escapeHtml(item.score)}</span>` : ""}
+              </div>
+              <h3 class="work-title">${escapeHtml(item.topic || "ไม่มีหัวข้อ")}</h3>
+              <div class="work-author">โดย ${escapeHtml(fullName)}</div>
+              ${item.detail ? `<p class="work-desc">${escapeHtml(item.detail)}</p>` : ""}
+              ${item.teacherNote ? `<div class="teacher-praise-mini">💬 <strong>ครูเปรม:</strong> ${escapeHtml(item.teacherNote)}</div>` : ""}
+              <div class="work-footer">
+                <button type="button" class="btn btn-sm" style="flex:1;" onclick="openDetailModal('${escapeHtml(item.id)}')">🔍 ดูรายละเอียด</button>
+                ${item.workUrl && /^https?:\/\//i.test(item.workUrl)
+                  ? `<a class="btn btn-sm btn-outline" href="${escapeHtml(item.workUrl)}" target="_blank" rel="noopener noreferrer">เปิดลิงก์ ↗</a>`
+                  : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".js-open-detail").forEach((el) => {
+        el.addEventListener("click", () => window.openDetailModal(el.dataset.id));
+      });
+    }
+
+    // Detail Modal (เล่นวิดีโอ YouTube / Google Drive ได้เต็มหน้าต่าง)
+    window.openDetailModal = function(id) {
+      const item = allItems.find((x) => x.id === id);
+      if (!item) return;
+      const fullName = getFullDisplayName(item);
+      const embedInfo = getVideoEmbedInfo(item.workUrl);
+
+      let mediaHtml = "";
+      if (item.mediaType === "image" && item.mediaUrl) {
+        mediaHtml = `<img class="full-img" src="${escapeHtml(item.mediaUrl)}" alt="${escapeHtml(item.topic || "")}" />`;
+      }
+      if (embedInfo) {
+        mediaHtml += `
+          <div class="modal-embed-wrap">
+            <iframe src="${escapeHtml(embedInfo.embedUrl)}" title="${escapeHtml(item.topic || "วิดีโอผลงาน")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>`;
+      }
+
+      currentShareText =
+        `🌟 ผลงานนักเรียนวิชาคอมพิวเตอร์ / วิทยาการคำนวณ\n` +
+        `🏫 โรงเรียนประชานิยมปณิธานพัฒน์ (สพป.ร้อยเอ็ด เขต 3)\n` +
+        `📌 หัวข้อ: ${item.topic || "-"}\n` +
+        `👤 เจ้าของผลงาน: ${fullName} ชั้น ${item.room || "-"} เลขที่ ${item.seatNo ?? "-"}\n` +
+        (item.score ? `🏆 ผลการประเมิน: ${item.score}\n` : "") +
+        `🔗 ชมคลังผลงานทั้งหมด: ${window.location.href}`;
+
+      document.getElementById("detail-modal-body").innerHTML = `
+        ${mediaHtml}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge">${escapeHtml(item.room || "-")} เลขที่ ${escapeHtml(item.seatNo ?? "-")}</span>
+          ${embedInfo ? `<span class="badge badge-purple">🎬 วิดีโอ ${escapeHtml(embedInfo.provider)}</span>` : ""}
+          ${item.isFeatured ? `<span class="badge badge-gold">⭐ ผลงานดีเด่น</span>` : ""}
+          ${item.score ? `<span class="badge badge-green">${escapeHtml(item.score)}</span>` : ""}
+        </div>
+        <h2 style="margin:0 0 6px;color:var(--primary);">${escapeHtml(item.topic || "-")}</h2>
+        <div style="font-weight:700;color:#334155;margin-bottom:10px;">
+          เจ้าของผลงาน: ${escapeHtml(fullName)} • ส่งเมื่อ ${escapeHtml(formatDate(item.createdAt))}
+        </div>
+        ${item.detail ? `<p style="background:#f8fafc;padding:12px;border-radius:10px;margin:0 0 12px;color:#1e293b;">${escapeHtml(item.detail)}</p>` : ""}
+        ${item.teacherNote ? `<div class="teacher-praise-mini" style="font-size:15px;">💬 <strong>ข้อเสนอแนะจากครูเปรม:</strong> ${escapeHtml(item.teacherNote)}</div>` : ""}
+        ${item.workUrl && /^https?:\/\//i.test(item.workUrl)
+          ? `<div style="margin-top:12px;"><a class="btn btn-sm" href="${escapeHtml(item.workUrl)}" target="_blank" rel="noopener noreferrer">🌐 เปิดลิงก์ผลงานต้นฉบับ</a></div>`
+          : ""}
+      `;
+      document.getElementById("share-toast").textContent = "";
+      document.getElementById("share-toast").className = "status";
+      document.getElementById("detail-modal").classList.add("open");
+    };
+
+    document.getElementById("copy-share-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentShareText);
+        showStatus(document.getElementById("share-toast"), "ok", "✅ คัดลอกข้อความประชาสัมพันธ์แล้ว นำไปวางใน Line หรือ Facebook ได้เลยครับ", 4000);
+      } catch {
+        showStatus(document.getElementById("share-toast"), "warn", "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกลิงก์จากแถบด้านบนครับ", 4000);
+      }
+    });
+
+    document.getElementById("close-detail-btn").addEventListener("click", () => {
+      document.getElementById("detail-modal").classList.remove("open");
+    });
+
+    // Render 2: Executive Dashboard
+    function renderDashboard() {
+      const total = allItems.length;
+      const checkedCount = allItems.filter((i) => i.score && i.score.trim() !== "").length;
+      const featuredCount = allItems.filter((i) => i.isFeatured === true).length;
+      const activeRooms = new Set(allItems.map((i) => i.room).filter(Boolean));
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-checked").textContent = checkedCount;
+      const pct = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+      document.getElementById("kpi-checked-pct").textContent = `คิดเป็น ${pct}% ของงานทั้งหมด`;
+      document.getElementById("kpi-featured").textContent = featuredCount;
+      document.getElementById("kpi-rooms").textContent = `${activeRooms.size} / ${ALL_ROOMS.length}`;
+
+      const countsByRoom = {};
+      ALL_ROOMS.forEach((r) => (countsByRoom[r] = 0));
+      allItems.forEach((i) => {
+        if (i.room) countsByRoom[i.room] = (countsByRoom[i.room] || 0) + 1;
+      });
+      const maxCount = Math.max(1, ...Object.values(countsByRoom));
+
+      document.getElementById("room-chart-container").innerHTML = ALL_ROOMS.map((room) => {
+        const c = countsByRoom[room] || 0;
+        const w = Math.round((c / maxCount) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-label">${room}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${w}%;"></div></div>
+            <div class="bar-val">${c} ชิ้น</div>
+          </div>
+        `;
+      }).join("");
+
+      const imgCount = allItems.filter((i) => getEffectiveMediaType(i) === "image").length;
+      const vidCount = allItems.filter((i) => getEffectiveMediaType(i) === "video").length;
+      const linkCount = allItems.filter((i) => getEffectiveMediaType(i) === "link").length;
+
+      const calcPct = (n) => (total > 0 ? Math.round((n / total) * 100) : 0);
+      document.getElementById("type-chart-container").innerHTML = `
+        <div class="type-item">
+          <div><strong>🖼️ รูปภาพ / งานออกแบบกราฟิก</strong><div style="font-size:13px;color:var(--muted);">เช่น Paint, Canva, โปสเตอร์, การ์ด</div></div>
+          <div style="text-align:right;"><strong style="font-size:18px;color:var(--primary);">${imgCount} ชิ้น</strong><div style="font-size:13px;color:var(--muted);">${calcPct(imgCount)}%</div></div>
+        </div>
+        <div class="type-item">
+          <div><strong>🎬 คลิปวิดีโอ (YouTube / Google Drive)</strong><div style="font-size:13px;color:var(--muted);">เช่น CapCut, คลิปสั้น, สื่อนำเสนอ</div></div>
+          <div style="text-align:right;"><strong style="font-size:18px;color:#0f766e;">${vidCount} ชิ้น</strong><div style="font-size:13px;color:var(--muted);">${calcPct(vidCount)}%</div></div>
+        </div>
+        <div class="type-item">
+          <div><strong>🔗 ลิงก์ผลงานออนไลน์ / โค้ดดิ้ง</strong><div style="font-size:13px;color:var(--muted);">เช่น Scratch, Canva, เว็บแอป</div></div>
+          <div style="text-align:right;"><strong style="font-size:18px;color:#b45309;">${linkCount} ชิ้น</strong><div style="font-size:13px;color:var(--muted);">${calcPct(linkCount)}%</div></div>
+        </div>
+      `;
+
+      document.getElementById("dash-room-tbody").innerHTML = ALL_ROOMS.map((room) => {
+        const list = allItems.filter((i) => i.room === room);
+        const chk = list.filter((i) => i.score && i.score.trim() !== "").length;
+        const feat = list.filter((i) => i.isFeatured).length;
+        const latestTopic = list[0]?.topic || "-";
+        return `
+          <tr>
+            <td><strong>${room}</strong></td>
+            <td>${list.length}</td>
+            <td>${chk}</td>
+            <td>${feat}</td>
+            <td>${escapeHtml(latestTopic)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Render 3: Teacher Management Table
+    function renderMediaCell(item) {
+      const parts = [];
+      const embedInfo = getVideoEmbedInfo(item.workUrl);
+
+      if (item.mediaType === "image" && item.mediaUrl) {
+        parts.push(
+          `<div><img class="media-thumb" src="${escapeHtml(item.mediaUrl)}" alt="${escapeHtml(item.topic || "ผลงาน")}" onclick="openDetailModal('${escapeHtml(item.id)}')" /></div>`
+        );
+      }
+
+      if (embedInfo) {
+        parts.push(
+          `<div><iframe class="table-embed" src="${escapeHtml(embedInfo.embedUrl)}" title="${escapeHtml(item.topic || "")}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
+        );
+      }
+
+      if (item.workUrl && /^https?:\/\//i.test(item.workUrl)) {
+        parts.push(
+          `<div style="margin-top:4px;"><a href="${escapeHtml(item.workUrl)}" target="_blank" rel="noopener noreferrer">เปิดลิงก์ผลงาน ↗</a></div>`
+        );
+      }
+      if (item.detail) {
+        parts.push(`<div style="color:#475569;font-size:13.5px;margin-top:4px;">${escapeHtml(item.detail)}</div>`);
+      }
+      return parts.length ? parts.join("") : `<span style="color:#94a3b8;">ไม่มีไฟล์แนบ</span>`;
+    }
+
+    function renderTeacherTable() {
+      const roomVal = document.getElementById("filter-room").value;
+      const typeVal = document.getElementById("filter-type").value;
+      const statusVal = document.getElementById("filter-status").value;
+      const kw = document.getElementById("search-input").value.trim().toLowerCase();
+
+      const filtered = allItems.filter((item) => {
+        const matchRoom = roomVal === "ALL" || item.room === roomVal;
+        const itemType = getEffectiveMediaType(item);
+        const matchType = typeVal === "ALL" || itemType === typeVal;
+        const isChecked = Boolean(item.score && item.score.trim() !== "");
+        const matchStatus =
+          statusVal === "ALL" ||
+          (statusVal === "CHECKED" && isChecked) ||
+          (statusVal === "UNCHECKED" && !isChecked) ||
+          (statusVal === "FEATURED" && item.isFeatured === true);
+        const text = `${getFullDisplayName(item)} ${item.topic || ""} ${item.detail || ""} ${item.room || ""}`.toLowerCase();
+        const matchKw = !kw || text.includes(kw);
+        return matchRoom && matchType && matchStatus && matchKw;
+      });
+
+      document.getElementById("summary-bar").textContent =
+        `แสดง ${filtered.length} รายการ จากทั้งหมด ${allItems.length} รายการในคลังผลงาน`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">ไม่พบรายการผลงานตามเงื่อนไขที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item) => {
+        const fullName = getFullDisplayName(item);
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${escapeHtml(formatDate(item.createdAt))}</td>
+            <td>
+              <span class="badge">${escapeHtml(item.room || "-")}</span>
+              <div style="font-size:13.5px;margin-top:4px;font-weight:700;">เลขที่ ${escapeHtml(item.seatNo ?? "-")}</div>
+            </td>
+            <td><strong>${escapeHtml(fullName)}</strong></td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(item.topic || "-")}</div>
+              ${item.isFeatured ? `<span class="badge badge-gold" style="margin-top:4px;">⭐ ผลงานดีเด่น</span>` : ""}
+            </td>
+            <td>${renderMediaCell(item)}</td>
+            <td>
+              ${item.score
+                ? `<span class="badge badge-green">${escapeHtml(item.score)}</span>`
+                : `<span style="color:#94a3b8;font-size:13.5px;">⏳ รอตรวจ</span>`}
+              ${item.teacherNote
+                ? `<div style="font-size:13px;color:#166534;margin-top:4px;">"${escapeHtml(item.teacherNote)}"</div>`
+                : ""}
+            </td>
+            <td style="white-space:nowrap;">
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <button type="button" class="btn btn-sm btn-green js-review-btn" data-id="${escapeHtml(item.id)}">📝 ตรวจงาน</button>
+                <button type="button" class="btn btn-sm btn-del js-del-btn" data-id="${escapeHtml(item.id)}">🗑️ ลบ</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".js-review-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openReviewModal(btn.dataset.id));
+      });
+
+      tbody.querySelectorAll(".js-del-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openDeleteModal(btn.dataset.id));
+      });
+    }
+
+    function openReviewModal(id) {
+      const item = allItems.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("review-doc-id").value = id;
+      document.getElementById("review-student-info").innerHTML =
+        `<strong>${escapeHtml(getFullDisplayName(item))}</strong> (${escapeHtml(item.room || "-")} เลขที่ ${escapeHtml(item.seatNo ?? "-")})<br>หัวข้อ: ${escapeHtml(item.topic || "-")}`;
+      document.getElementById("review-score").value = item.score || "";
+      document.getElementById("review-note").value = item.teacherNote || "";
+      document.getElementById("review-featured").checked = Boolean(item.isFeatured);
+      document.getElementById("review-modal").classList.add("open");
+    }
+
+    document.getElementById("close-review-btn").addEventListener("click", () => {
+      document.getElementById("review-modal").classList.remove("open");
+    });
+
+    document.getElementById("save-review-btn").addEventListener("click", async () => {
+      const id = document.getElementById("review-doc-id").value;
+      const score = document.getElementById("review-score").value;
+      const teacherNote = document.getElementById("review-note").value.trim();
+      const isFeatured = document.getElementById("review-featured").checked;
+
+      try {
+        await updateDoc(doc(db, "computer_submissions", id), {
+          score,
+          teacherNote,
+          isFeatured,
+          checkedAt: serverTimestamp()
+        });
+        document.getElementById("review-modal").classList.remove("open");
+        showStatus(teacherStatus, "ok", "✅ บันทึกผลการตรวจและสถานะผลงานเรียบร้อยแล้ว", 4000);
+      } catch (err) {
+        console.error(err);
+        showStatus(teacherStatus, "err", `บันทึกไม่สำเร็จ: ${err.message}`, 5000);
+      }
+    });
+
+    function openDeleteModal(id) {
+      const item = allItems.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("delete-doc-id").value = id;
+      document.getElementById("delete-target-text").innerHTML =
+        `ต้องการลบผลงาน <strong>"${escapeHtml(item.topic || "-")}"</strong><br>ของ <strong>${escapeHtml(getFullDisplayName(item))}</strong> (${escapeHtml(item.room || "-")}) ใช่หรือไม่?`;
+      document.getElementById("delete-modal").classList.add("open");
+    }
+
+    document.getElementById("cancel-delete-btn").addEventListener("click", () => {
+      document.getElementById("delete-modal").classList.remove("open");
+    });
+
+    document.getElementById("confirm-delete-btn").addEventListener("click", async () => {
+      const id = document.getElementById("delete-doc-id").value;
+      try {
+        await deleteDoc(doc(db, "computer_submissions", id));
+        document.getElementById("delete-modal").classList.remove("open");
+        showStatus(teacherStatus, "ok", "🗑️ ลบรายการผลงานเรียบร้อยแล้ว", 4000);
+      } catch (err) {
+        console.error(err);
+        document.getElementById("delete-modal").classList.remove("open");
+        showStatus(teacherStatus, "err", `ลบรายการไม่สำเร็จ: ${err.message}`, 5000);
+      }
+    });
+
+    ["detail-modal", "review-modal", "delete-modal"].forEach((modalId) => {
+      const m = document.getElementById(modalId);
+      m.addEventListener("click", (e) => {
+        if (e.target === m) m.classList.remove("open");
+      });
+    });
+
+    function exportCsvFile() {
+      if (!allItems.length) return;
+      const headers = [
+        "ห้องเรียน", "เลขที่", "ชื่อ-นามสกุล", "หัวข้อผลงาน",
+        "ประเภทไฟล์", "ผลการประเมิน", "ผลงานดีเด่น", "คำชมจากครู",
+        "ลิงก์ผลงาน", "รายละเอียด"
+      ];
+      const rows = allItems.map((i) => [
+        i.room || "",
+        i.seatNo ?? "",
+        getFullDisplayName(i),
+        i.topic || "",
+        getEffectiveMediaType(i),
+        i.score || "รอตรวจ",
+        i.isFeatured ? "ใช่" : "ไม่",
+        i.teacherNote || "",
+        i.workUrl || (i.mediaType === "image" ? "[รูปภาพในระบบ]" : i.mediaUrl || ""),
+        i.detail || ""
+      ]);
+      const csv = "\uFEFF" + [headers, ...rows]
+        .map((r) => r.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "รายงานคลังผลงานนักเรียน_รร.ประชานิยมปณิธานพัฒน์.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("export-csv-btn").addEventListener("click", exportCsvFile);
+    document.getElementById("dash-export-csv").addEventListener("click", exportCsvFile);
+
+    function renderAllViews() {
+      document.getElementById("header-total-count").textContent = allItems.length;
+      renderGallery();
+      renderDashboard();
+      renderTeacherTable();
+    }
+
+    if (!isUnconfigured) {
+      const q = query(submissionsRef, orderBy("createdAt", "desc"));
+      onSnapshot(
+        q,
+        (snapshot) => {
+          allItems = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderAllViews();
+        },
+        (err) => {
+          console.error(err);
+          document.getElementById("summary-bar").textContent = "เชื่อมต่อฐานข้อมูลไม่สำเร็จ";
+          document.getElementById("gal-summary").textContent = "เชื่อมต่อฐานข้อมูลไม่สำเร็จ";
+          showStatus(
+            teacherStatus,
+            "err",
+            `อ่านข้อมูลจาก Firestore ไม่ได้ (${err.code || err.message})`
+          );
+          tbody.innerHTML = `<tr><td colspan="7">ไม่สามารถโหลดข้อมูลได้</td></tr>`;
+        }
+      );
+    }
+
+    ["gal-filter-room", "gal-filter-featured", "gal-filter-type"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderGallery);
+    });
+    document.getElementById("gal-search").addEventListener("input", renderGallery);
+
+    ["filter-room", "filter-type", "filter-status"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderTeacherTable);
+    });
+    document.getElementById("search-input").addEventListener("input", renderTeacherTable);
+  </script>
+</body>
+</html>
